@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | Carbon Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ecoGreen: '#A8D5BA',
+            ecoBlue: '#B8E0F5',
+            ecoPeach: '#FFD6A5',
+            ecoWhite: '#F9FAFB'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-ecoGreen min-h-screen font-sans p-6">
+
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Greeting -->
+    <h2 class="text-3xl font-semibold text-ecoBlue text-center mb-4">Welcome to Carbon Footprint Tracker 🌍</h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="bg-ecoPeach p-3 rounded-md text-center text-gray-700">
+          {{ messages[0] }}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-4 rounded-lg shadow text-center">
+        <h3 class="text-lg font-semibold text-ecoBlue">Total CO₂ Emitted</h3>
+        <p class="text-2xl font-bold">{{ total_emissions }} kg</p>
+      </div>
+      <div class="bg-white p-4 rounded-lg shadow text-center">
+        <h3 class="text-lg font-semibold text-ecoBlue">Highest Contributor</h3>
+        <p class="text-xl font-medium">{{ top_activity_name }} → {{ top_activity_value }} kg</p>
+      </div>
+      <div class="bg-white p-4 rounded-lg shadow text-center">
+        <h3 class="text-lg font-semibold text-ecoBlue">Most Eco-Friendly Day</h3>
+        <p class="text-xl font-medium">{{ eco_day_date }} → {{ eco_day_value }} kg</p>
+      </div>
+    </div>
+
+    <!-- Emission Chart -->
+    <div class="bg-white p-4 rounded-lg shadow">
+      <canvas id="emissionsChart" width="400" height="200"></canvas>
+    </div>
+
+    <!-- Tips -->
+    <div class="bg-white p-4 rounded-lg shadow">
+      <h3 class="text-xl font-semibold text-ecoBlue mb-2">Eco-Friendly Tips</h3>
+      <ul class="list-disc ml-6">
+        {% for tip in tips %}
+          <li><strong>{{ tip[0] }}:</strong> {{ tip[1] }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Actions -->
+    <div class="text-center space-x-4">
+      <a href="{{ url_for('log_activity') }}" class="bg-ecoBlue text-white px-4 py-2 rounded-lg hover:bg-blue-400 transition">Log New Activity</a>
+      <a href="{{ url_for('logout') }}" class="bg-ecoPeach text-gray-700 px-4 py-2 rounded-lg hover:bg-orange-300 transition">Logout</a>
+    </div>
+
+  </div>
+
+  <!-- Chart JS -->
+  <script>
+    const trends = JSON.parse('{{ trends|default([])|tojson }}');
+
+    if (trends.length > 0) {
+      const ctx = document.getElementById('emissionsChart').getContext('2d');
+      const labels = trends.map(t => `${t[1]}/${t[0]}`);  // month/year
+      const values = trends.map(t => t[2]);
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Monthly CO₂ Emissions (kg)',
+            data: values,
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            borderColor: 'rgba(75, 192, 192, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    } else {
+      document.getElementById('emissionsChart').style.display = 'none';
+      const msg = document.createElement('p');
+      msg.textContent = 'No emission data yet. Log activities to see trends!';
+      msg.classList.add('text-center', 'mt-4', 'text-gray-700', 'font-medium');
+      document.body.appendChild(msg);
+    }
+  </script>
+
+</body>
+</html>

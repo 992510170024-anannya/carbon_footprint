@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | Carbon Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-ecoGreen min-h-screen flex justify-center items-center font-sans">
+
+  <div class="bg-ecoWhite p-8 rounded-2xl shadow-lg w-96">
+    <h2 class="text-2xl font-semibold text-center mb-6 text-ecoBlue">Login to Carbon Tracker 🌿</h2>
+
+    <form method="POST" action="{{ url_for('login') }}" class="space-y-4">
+      <input type="text" name="username" placeholder="Username" class="w-full p-2 border rounded" required>
+      <input type="password" name="password" placeholder="Password" class="w-full p-2 border rounded" required>
+
+      <button type="submit" class="bg-ecoBlue text-white w-full py-2 rounded hover:bg-blue-400">Login</button>
+    </form>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mt-4">
+          {% for category, message in messages %}
+            <p class="text-center text-sm text-gray-700 bg-ecoPeach p-2 rounded">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <p class="mt-4 text-center text-sm">
+      Don't have an account? 
+      <a href="{{ url_for('register') }}" class="text-ecoBlue hover:underline">Register</a>
+    </p>
+  </div>
+
+</body>
+</html>

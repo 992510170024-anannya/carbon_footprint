@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log Activity | Carbon Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Custom pastel colors */
+    .bg-ecoGreen { background-color: #DFF6E4; }
+    .bg-ecoPeach { background-color: #FFE5D9; }
+    .text-ecoGreen { color: #4CAF50; }
+    .text-ecoBlue { color: #4D9DE0; }
+  </style>
+</head>
+<body class="bg-ecoPeach min-h-screen flex items-center justify-center font-sans">
+
+  <div class="bg-white shadow-lg rounded-2xl p-8 w-full max-w-5xl flex flex-col lg:flex-row gap-8">
+    
+    <!-- Left: Form -->
+    <div class="flex-1">
+      <h2 class="text-2xl font-semibold text-center mb-6 text-ecoGreen">🌿 Log Your Activity</h2>
+
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="p-4 mb-4 rounded-lg text-center 
+              {% if category == 'success' %} bg-green-100 text-green-800 
+              {% elif category == 'error' %} bg-red-100 text-red-800 
+              {% else %} bg-ecoPeach text-gray-700 {% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Log Activity Form -->
+      <form action="{{ url_for('log_activity') }}" method="POST" class="space-y-4 bg-ecoPeach p-6 rounded-lg shadow-inner">
+        <div>
+          <label class="block text-gray-700 font-medium mb-1">Activity Type</label>
+          <input type="text" name="activity_type" id="activityType" required
+                 class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-ecoGreen focus:outline-none"
+                 placeholder="e.g., Driving, Electricity, Cooking" />
+        </div>
+
+        <div>
+          <label class="block text-gray-700 font-medium mb-1">Value</label>
+          <input type="number" step="0.01" name="value" id="valueField" required placeholder="Enter value"
+                 class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-ecoGreen focus:outline-none"/>
+          <p id="valueHelper" class="text-sm text-gray-500 mt-1">Value depends on the Activity Type.</p>
+        </div>
+
+        <div>
+          <label class="block text-gray-700 font-medium mb-1">Date</label>
+          <input type="date" name="date_logged" required
+                 class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-ecoGreen focus:outline-none"/>
+        </div>
+
+        <button type="submit"
+                class="w-full bg-ecoGreen text-white py-2 rounded-lg font-semibold hover:bg-green-500 transition">
+          Log Activity
+        </button>
+      </form>
+
+      <!-- Dashboard Link -->
+      <div class="text-center mt-6">
+        <a href="{{ url_for('dashboard') }}" class="text-ecoBlue font-semibold hover:underline">
+          Go to Dashboard →
+        </a>
+      </div>
+    </div>
+
+    <!-- Right: Reference Table -->
+    <div class="flex-1">
+      <h3 class="text-xl font-semibold text-ecoGreen mb-4">Activity Reference</h3>
+      <p class="text-sm mb-2">Use this as a guide for the 'Value' field:</p>
+      <table class="w-full border border-gray-300 rounded-lg overflow-hidden">
+        <thead class="bg-ecoGreen text-white">
+          <tr>
+            <th class="px-3 py-2 border">Activity Type</th>
+            <th class="px-3 py-2 border">What 'Value' Represents</th>
+            <th class="px-3 py-2 border">Example</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white">
+          <tr class="hover:bg-gray-100">
+            <td class="px-3 py-2 border">Travel</td>
+            <td class="px-3 py-2 border">Distance traveled (km)</td>
+            <td class="px-3 py-2 border">50 → 50 km by car</td>
+          </tr>
+          <tr class="hover:bg-gray-100">
+            <td class="px-3 py-2 border">Energy</td>
+            <td class="px-3 py-2 border">Energy consumed (kWh)</td>
+            <td class="px-3 py-2 border">10 → 10 kWh electricity used</td>
+          </tr>
+          <tr class="hover:bg-gray-100">
+            <td class="px-3 py-2 border">Waste</td>
+            <td class="px-3 py-2 border">Weight of waste (kg)</td>
+            <td class="px-3 py-2 border">5 → 5 kg of waste produced</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Dynamic helper for Value field -->
+  <script>
+    const activityInput = document.getElementById('activityType');
+    const helperText = document.getElementById('valueHelper');
+
+    activityInput.addEventListener('input', () => {
+      const val = activityInput.value.toLowerCase();
+      if(val.includes('travel')) {
+        helperText.textContent = "Enter distance in km (e.g., 50 km)";
+      } else if(val.includes('energy')) {
+        helperText.textContent = "Enter energy consumed in kWh (e.g., 10 kWh)";
+      } else if(val.includes('waste')) {
+        helperText.textContent = "Enter weight of waste in kg (e.g., 5 kg)";
+      } else {
+        helperText.textContent = "Value depends on the Activity Type.";
+      }
+    });
+  </script>
+
+</body>
+</html>
